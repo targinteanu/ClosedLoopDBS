@@ -79,7 +79,7 @@ if ~isempty(EVtbl)
         useBehav = strcmp(useBehav, 'behavior');
         SrlVal = arrayfun(@(str) sscanf(str, 'SerialDigitalIO: %f'), NEVlbl);
         % find times between 255 and subsequent 253
-        SrlStart = SrlVal == 255; SrlEnd = SrlVal == 253;
+        SrlStart = SrlVal == 3; SrlEnd = SrlVal == 1;
         SrlStart = find(SrlStart); SrlEnd = find(SrlEnd);
         SrlEnd = SrlEnd(2:2:end); %SrlStart = SrlStart(1:(end-1)); % TO DO: start/end matching should be more robust
         tStart = EVtbl.Time(SrlStart); tEnd = EVtbl.Time(SrlEnd);
@@ -142,7 +142,8 @@ for ch = chsel
     ax(1) = subplot(3,1,1); 
     img = imagesc(tS, fS(2:end), 20*log10(abs(S)));
     img.Parent.YDir = 'normal';
-    title([xname,' spectrogram (dB)']);
+    ax(1).FontSize = 12;
+    title([xname,' Spectrogram Power (dB)'], 'FontSize', 16);
     ylabel('Frequency (Hz)'); xlabel('time (s)');
 
     % correct pink noise
@@ -161,20 +162,34 @@ for ch = chsel
     ax(2) = subplot(3,1,2);
     img = imagesc(tS, fS(2:end), (SS(2:end,:)), [0,OLthresh]); %colorbar
     img.Parent.YDir = 'normal';
-    title([xname,' adjusted spectrogram']);
+    ax(2).FontSize = 12;
+    title([xname,' Spectrogram Adjusted Amplitude'], 'FontSize',16);
     ylabel('Frequency (Hz)'); xlabel('time (s)');
 
     % plot signal 
     ax(3) = subplot(3,1,3);
-    yyaxis("left"); plot(tReg, x); 
-    yyaxis("right"); plot(tReg, xf, 'b'); hold on;
-    plot([tReg(1), tReg(end)], Th*ones(1,2), ':k');
-    plot([tReg(1), tReg(end)], -Th*ones(1,2), ':k');
-    yl = ylim(); yl = .75*yl;
-    stem(tReg(iStart), yl(1)*ones(size(iStart)), '.g');
-    stem(tReg(iStart), yl(2)*ones(size(iStart)), '.g');
+    %yyaxis("left"); plot(tReg, x); 
+    %yyaxis("right"); 
+    %plot(tReg, x-mean(x), ':b'); hold on;
+    plot(tReg, xf, 'b'); hold on;
+    %plot([tReg(1), tReg(end)], Th*ones(1,2), ':k');
+    %plot([tReg(1), tReg(end)], -Th*ones(1,2), ':k');
+    %yl = ylim(); yl = .75*yl;
+    %{
+    stem(tReg(iStart), yl(1)*ones(size(iStart)), '.b');
+    stem(tReg(iStart), yl(2)*ones(size(iStart)), '.b');
     stem(tReg(iEnd), yl(1)*ones(size(iEnd)), '.r');
     stem(tReg(iEnd), yl(2)*ones(size(iEnd)), '.r');
+    %}
+
+    xline(tReg(iStart), 'Color', '#228B22', 'LineWidth',1.5);
+    xline(tReg(iEnd), 'r', 'LineWidth',1.5);
+    yline(Th, '--k'); yline(-Th, '--k');
+
+    %legend('Full Signal', 'Beta Signal', 'Start Motion', 'Stop Motion');
+    ylabel('ECoG (\muV)')
+    ax(3).FontSize = 12;
+    title('Beta Oscilletion', 'FontSize',16)
 
     linkaxes(ax, 'x');
 
